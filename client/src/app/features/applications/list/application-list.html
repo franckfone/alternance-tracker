@@ -57,7 +57,7 @@
             [attr.aria-label]="'Statut : ' + (app.status | statusLabel)"
           >
             @for (s of statusOptions; track s.value) {
-              <option [value]="s.value">{{ s.label }}</option>
+              <option [value]="s.value" [selected]="s.value === app.status">{{ s.label }}</option>
             }
           </select>
           <a class="btn btn-ghost" [routerLink]="['/applications', app.id]">Modifier</a>
