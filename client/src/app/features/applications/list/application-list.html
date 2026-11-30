@@ -1,0 +1,82 @@
+<header class="page-header">
+  <div>
+    <h1>Mes candidatures</h1>
+    <p class="muted">{{ result()?.total ?? 0 }} candidature(s)</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/applications/new">+ Nouvelle candidature</a>
+</header>
+
+<form class="card filters" [formGroup]="filters">
+  <input type="search" formControlName="search" placeholder="Rechercher une entreprise, un poste, une ville…" />
+  <select formControlName="status">
+    <option value="">Tous les statuts</option>
+    @for (s of statusOptions; track s.value) {
+      <option [value]="s.value">{{ s.label }}</option>
+    }
+  </select>
+  <select formControlName="sort">
+    <option value="recent">Plus récentes</option>
+    <option value="oldest">Plus anciennes</option>
+    <option value="company">Entreprise (A→Z)</option>
+    <option value="followUp">Prochaine relance</option>
+  </select>
+  <button type="button" class="btn btn-ghost" (click)="resetFilters()">Réinitialiser</button>
+</form>
+
+@if (error(); as message) {
+  <p class="alert alert-error">{{ message }}</p>
+}
+
+@if (loading() && !result()) {
+  <p class="muted">Chargement…</p>
+} @else if (result(); as page) {
+  <div class="list" [class.is-loading]="loading()">
+    @for (app of page.items; track app.id) {
+      <article class="card app-item">
+        <div class="app-main">
+          <h3>
+            <a [routerLink]="['/applications', app.id]">{{ app.position }}</a>
+          </h3>
+          <p class="muted">
+            {{ app.company }}@if (app.location) { · {{ app.location }} }
+          </p>
+          <p class="meta">
+            @if (app.appliedAt) { <span>Envoyée le {{ app.appliedAt | date: 'dd/MM/yyyy' }}</span> }
+            @if (app.followUpAt) {
+              <span [class.warn]="isOverdue(app)">
+                Relance {{ app.followUpAt | date: 'dd/MM/yyyy' }}@if (isOverdue(app)) { (à faire) }
+              </span>
+            }
+          </p>
+        </div>
+        <div class="app-actions">
+          <select
+            class="badge badge-{{ app.status }}"
+            [value]="app.status"
+            (change)="changeStatus(app, $any($event.target).value)"
+            [attr.aria-label]="'Statut : ' + (app.status | statusLabel)"
+          >
+            @for (s of statusOptions; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+          <a class="btn btn-ghost" [routerLink]="['/applications', app.id]">Modifier</a>
+          <button type="button" class="btn btn-danger" (click)="remove(app)">Supprimer</button>
+        </div>
+      </article>
+    } @empty {
+      <div class="card empty">
+        <p>Aucune candidature ne correspond.</p>
+        <a routerLink="/applications/new">Ajouter ta première candidature</a>
+      </div>
+    }
+  </div>
+
+  @if (page.pages > 1) {
+    <nav class="pagination" aria-label="Pagination">
+      <button class="btn btn-ghost" [disabled]="page.page <= 1" (click)="goToPage(page.page - 1)">← Précédent</button>
+      <span>Page {{ page.page }} / {{ page.pages }}</span>
+      <button class="btn btn-ghost" [disabled]="page.page >= page.pages" (click)="goToPage(page.page + 1)">Suivant →</button>
+    </nav>
+  }
+}

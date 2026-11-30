@@ -1,0 +1,37 @@
+<header class="page-header">
+  <div>
+    <h1>Bonjour {{ user()?.name }} 👋</h1>
+    <p class="muted">Voici où en est ta recherche d'alternance.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/applications/new">+ Nouvelle candidature</a>
+</header>
+
+@if (stats(); as s) {
+  <div class="kpis">
+    <div class="card kpi">
+      <span class="kpi-value">{{ s.total }}</span>
+      <span class="muted">candidatures</span>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-value">{{ s.responseRate }}%</span>
+      <span class="muted">taux de réponse</span>
+    </div>
+    <a class="card kpi kpi-link" routerLink="/applications" [queryParams]="{ sort: 'followUp' }">
+      <span class="kpi-value" [class.warn]="s.followUpsDue > 0">{{ s.followUpsDue }}</span>
+      <span class="muted">relances à faire</span>
+    </a>
+  </div>
+
+  <section class="card">
+    <h2>Répartition par statut</h2>
+    @for (card of statusCards(); track card.value) {
+      <a class="status-row" routerLink="/applications" [queryParams]="{ status: card.value }">
+        <span class="badge badge-{{ card.value }}">{{ card.label }}</span>
+        <span class="bar"><span class="bar-fill badge-{{ card.value }}" [style.width.%]="card.percent"></span></span>
+        <strong>{{ card.count }}</strong>
+      </a>
+    }
+  </section>
+} @else {
+  <p class="muted">Chargement des statistiques…</p>
+}

@@ -1,0 +1,89 @@
+<header class="page-header">
+  <div>
+    <a class="muted" routerLink="/applications">← Retour à la liste</a>
+    <h1>{{ isEdit ? 'Modifier la candidature' : 'Nouvelle candidature' }}</h1>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <p class="alert alert-error">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <form class="card form-grid" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label class="field">
+      <span>Entreprise *</span>
+      <input type="text" formControlName="company" />
+      @if (form.controls.company.touched && form.controls.company.invalid) {
+        <small class="field-error">L'entreprise est requise.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Poste *</span>
+      <input type="text" formControlName="position" placeholder="Alternant développeur full stack" />
+      @if (form.controls.position.touched && form.controls.position.invalid) {
+        <small class="field-error">Le poste est requis.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Ville</span>
+      <input type="text" formControlName="location" />
+    </label>
+
+    <label class="field">
+      <span>Statut</span>
+      <select formControlName="status">
+        @for (s of statusOptions; track s.value) {
+          <option [value]="s.value">{{ s.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field full">
+      <span>Lien de l'offre</span>
+      <input type="url" formControlName="offerUrl" placeholder="https://…" />
+      @if (form.controls.offerUrl.touched && form.controls.offerUrl.invalid) {
+        <small class="field-error">L'URL doit commencer par http:// ou https://</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Contact</span>
+      <input type="text" formControlName="contactName" />
+    </label>
+
+    <label class="field">
+      <span>Email du contact</span>
+      <input type="email" formControlName="contactEmail" />
+      @if (form.controls.contactEmail.touched && form.controls.contactEmail.invalid) {
+        <small class="field-error">Email invalide.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Date d'envoi</span>
+      <input type="date" formControlName="appliedAt" />
+    </label>
+
+    <label class="field">
+      <span>Date de relance</span>
+      <input type="date" formControlName="followUpAt" />
+    </label>
+
+    <label class="field full">
+      <span>Notes</span>
+      <textarea rows="4" formControlName="notes" placeholder="Questions posées, impressions, prochaines étapes…"></textarea>
+    </label>
+
+    <div class="form-actions full">
+      <a class="btn btn-ghost" routerLink="/applications">Annuler</a>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+    </div>
+  </form>
+}
