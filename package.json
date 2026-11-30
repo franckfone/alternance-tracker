@@ -1,0 +1,12 @@
+{
+  "name": "alternance-tracker",
+  "private": true,
+  "description": "Application MEAN de suivi de candidatures d'alternance",
+  "scripts": {
+    "build": "npm ci --prefix server --omit=dev && npm ci --prefix client && npm run build --prefix client",
+    "start": "npm start --prefix server"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
