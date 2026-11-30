@@ -89,6 +89,18 @@ npm start        # http://localhost:4200 (les appels /api sont proxifiés vers l
 
 Compte de démonstration après `npm run seed` : `demo@alternance.dev` / `demo1234`.
 
+## Déploiement
+
+L'application est déployée en **un seul service** sur [Render](https://render.com) : Express sert l'API sous `/api` et le build Angular pour toutes les autres routes. La base est hébergée sur **MongoDB Atlas** (offre gratuite M0).
+
+- `render.yaml` : blueprint Render (build, démarrage, health check, variables d'environnement)
+- Variables à définir : `MONGODB_URI` (chaîne de connexion Atlas). `JWT_SECRET` est généré automatiquement par Render.
+
+```bash
+npm run build   # installe l'API, installe et build le front Angular
+npm start       # démarre l'API en servant client/dist
+```
+
 ## Tests
 
 ```bash
